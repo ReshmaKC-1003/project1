@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Gym & Fitness</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* General */
+     body { 
+    font-family: 'Arial', sans-serif; 
+    margin:0; 
+    background : url('https://media.istockphoto.com/id/1346754001/photo/young-muscular-man-posing-on-gym-word.jpg?b=1&s=612x612&w=0&k=20&c=rFlrMljODEz1vQNLd-_ZqOhmvR1mukDl5FdsVQLaDtA=') no-repeat center center fixed;
+    background-size: cover;
+    color:#333; 
+    scroll-behavior: smooth;
+     }
+    /* Navbar */
+    nav { background:#f1e206; color:rgb(14, 7, 7); padding:15px 20px; display:flex; justify-content:space-between; align-items:center; box-shadow: 0 2px 6px rgba(0,0,0,0.1);}
+    nav .links { display:flex; gap:15px; }
+    nav .links a { color:rgb(10, 3, 3); font-weight:bold; transition: color 0.3s; }
+    nav .links a:hover { color:#0cd6aa; }
+
+    /* Sections */
+    section { max-width:500px; margin:40px auto; background:white; padding:30px; border-radius:15px; box-shadow:0 6px 12px rgba(0,0,0,0.1);}
+    section h2 { text-align:center; color:#11eebe; margin-bottom:20px; }
+
+    /* Stats Cards */
+    .cards { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
+    .card { background:white; padding:20px; border-radius:15px; box-shadow:0 6px 12px rgba(0,0,0,0.1); flex:1 1 200px; text-align:center; transition: transform 0.2s; }
+    .card:hover { transform: translateY(-5px); }
+
+    /* Form */
+    .log-form input, .log-form button { width:100%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+    .log-form button { background:#0ff1b8; color:white; border:none; font-weight:bold; cursor:pointer; transition: background 0.3s; }
+    .log-form button:hover { background:#16a085; }
+
+    /* Gallery */
+    .gallery { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+    .gallery img { width:200px; height:150px; object-fit:cover; border-radius:10px; transition: transform 0.3s; }
+    .gallery img:hover { transform: scale(1.05); }
+
+    /* Contact Form */
+    .contact-form input, .contact-form textarea, .contact-form button { width:100%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+    .contact-form button { background:#1abc9c; color:white; border:none; font-weight:bold; cursor:pointer; transition: background 0.3s; }
+    .contact-form button:hover { background:#16a085; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <h1>🏋️ Gym Dashboard</h1>
+    <div class="links">
+      <a href="#home">Home</a>
+      <a href="#about">About Us</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Home Section -->
+  <section id="home">
+    <h2>Welcome, {{ user.name }}!</h2>
+
+    <!-- Stats Cards -->
+    <div class="cards">
+      <div class="card">🔥 Calories Burned: {{ total_calories }}</div>
+      <div class="card">⏱ Total Workout Time: {{ total_duration }} min</div>
+    </div>
+
+    <!-- Log Workout Form -->
+    <div class="log-form">
+      <h2>Log a New Workout</h2>
+      <form method="POST" action="/dashboard">
+        <input type="text" name="workout_type" placeholder="Workout Type" required>
+        <input type="number" name="duration" placeholder="Duration (min)" required>
+        <input type="number" name="calories_burned" placeholder="Calories Burned" required>
+        <button type="submit">Add Workout</button>
+      </form>
+    </div>
+
+    <!-- Progress Chart -->
+    <div class="chart-section">
+      <h2>📊 Your Progress</h2>
+      <canvas id="progressChart"></canvas>
+    </div>
+  </section>
+
+  <!-- About Us -->
+  <section id="about">
+    <h2>About Us</h2>
+    <p style="text-align:center;">Welcome to Gym & Fitness, your ultimate destination for health, strength, and energy! Our platform empowers you to track workouts, monitor calories, and achieve your fitness goals with ease. Whether you’re a beginner or an athlete, we provide personalized plans, daily tips, and progress tracking to keep you motivated every step of the way. Join our community today and start your journey toward a stronger, healthier, and more confident you!</p>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery">
+    <h2>Gallery</h2>
+    <div class="gallery">
+      <img src="https://images.pexels.com/photos/18885580/pexels-photo-18885580.jpeg" alt="Gym1" width="100px" height="100px">
+      <img src="https://images.pexels.com/photos/4162485/pexels-photo-4162485.jpeg" alt="Gym2" width="100px" height="100px">
+      <img src="https://images.pexels.com/photos/7289236/pexels-photo-7289236.jpeg" alt="Gym3" width="100px" height="100px">
+      <img src="https://images.pexels.com/photos/7991944/pexels-photo-7991944.jpeg" alt="Gym4" width="100px" height="100px">
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <div class="contact-form">
+      <form>
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <textarea placeholder="Message" rows="5" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Daily Tip -->
+  <section class="tip">
+    <h2>💡 Daily Tip</h2>
+    <p>Staying fit is a journey, not a destination. Every workout, every healthy meal, and every step you take towards your goals adds up to a stronger, healthier, and more energized you. Remember to push your limits safely, stay consistent, and celebrate even the small victories along the way. Hydrate well, rest enough, and fuel your body with nutritious food—because true fitness is a balance of mind, body, and determination. Keep moving, stay motivated, and make each day count toward a better version of yourself!</p>
+  </section>
+
+  <!-- Chart JS -->
+  <script>
+    const labels = {{ workouts|map(attribute='workout_type')|list|tojson }};
+    const data = {{ workouts|map(attribute='calories_burned')|list|tojson }};
+
+    const ctx = document.getElementById('progressChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels.length ? labels : ['No workouts yet'],
+        datasets: [{
+          label: 'Calories Burned',
+          data: data.length ? data : [0],
+          backgroundColor: '#1abc9c'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  </script>
+
+</body>
+</html>
